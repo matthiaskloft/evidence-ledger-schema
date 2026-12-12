@@ -60,9 +60,11 @@ One record links one claim to one source:
 
 A ledger is a list of records, with an optional header, kept next to the text it covers. It can be written as JSON, JSON Lines or YAML.
 
+Since v0.6.0, a record can list its private fields, such as `note` or `provenance.by`, in optional `private`, and an exported ledger lists the fields it held back in the header's optional `withheld`. A held-back field carries the text `withheld` (a link is removed) and is a placeholder, not data. See [withheld fields](docs/ledger-files.md#withheld-fields).
+
 ## Analysis and implementation evidence
 
-Schema v0.5.2 also supports analysis results and source code, introduced in v0.5.0. Optional `evidence_type` selects what supports the claim: `reference` (the default, including official documentation), `analysis_output` (a computed or observed result), or `source_code` (the implementation itself). Choose by the evidence's role, regardless of file format. Existing server releases may support only earlier schema versions.
+Schema v0.6.0 also supports analysis results and source code, introduced in v0.5.0. Optional `evidence_type` selects what supports the claim: `reference` (the default, including official documentation), `analysis_output` (a computed or observed result), or `source_code` (the implementation itself). Choose by the evidence's role, regardless of file format. Existing server releases may support only earlier schema versions.
 
 This invented analysis record points to a result file containing exactly `estimate = -0.25` followed by a newline. Prefer a rendered report when available; record the script separately:
 

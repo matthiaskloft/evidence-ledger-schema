@@ -107,6 +107,7 @@ Who wrote the record, and when.
 | Field | Required | Values | Meaning |
 | --- | --- | --- | --- |
 | `withdrawn` | no | text | Set when the authors withdraw the citation: the reason. Review status is kept in a review log, not here. |
+| `private` | no | non-empty list of unique field names from `note`, `justification`, `importance_reason`, `contestable_reason`, `no_identifier_reason`, `zotero_link`, `provenance.by`, `provenance.manuscript_rev`, `found_via.source` | This record's fields that are private and must be withheld from public exports. A name whose field the record lacks has no effect. See [withheld fields](ledger-files.md#withheld-fields). |
 
 
 ## Ledger header
@@ -124,6 +125,7 @@ Optional metadata at the top of a ledger.
 | `notes` | no | text | Free comment on the whole ledger. Exported, so never source text. |
 | `level` | no | `full`, `masked`, `locator` | Export level. Omitted in a private working ledger. See [exports](ledger-files.md#exports). |
 | `max_words` | no, needs `level: masked` | 1 to 25, or `null` | Word budget for masked quotes. `null` means default masking. |
+| `withheld` | no | non-empty list of unique field names: those allowed in a record's `private`, plus `notes` and `description` | Written only by exports: fields replaced by the text `withheld` or removed anywhere in the file. See [withheld fields](ledger-files.md#withheld-fields). |
 
 ## Rules beyond the schema
 
@@ -245,14 +247,15 @@ All values below are invented illustrations, not source evidence or resolvable c
 | `source_code.sha256` | `HASH` | Hash of the code file's raw contents, not the GitHub page. |
 | `source_code.locator` | `fit_model, lines 42–48` | Symbol and line range. |
 | `derived_from` | `[R-0001, R-0002]` | Analysis dependencies; those records must exist in this ledger. |
+| `private` | `[justification, provenance.by]` | Fields withheld from public exports of this record. |
 
 ### Ledger header fields
 
-These examples describe a masked export. In a working private ledger, omit `level` and `max_words`. Field names are relative to the header, which is stored under `ledger` in the file wrapper.
+These examples describe a masked export. In a working private ledger, omit `level`, `max_words` and `withheld`. Field names are relative to the header, which is stored under `ledger` in the file wrapper.
 
 | Field | Example value | Context |
 | --- | --- | --- |
-| `schema_version` | `"0.5.2"` | Version used to validate the records. |
+| `schema_version` | `"0.6.0"` | Version used to validate the records. |
 | `work` | `{title: "Treatment study", type: manuscript, location: manuscript.qmd}` | Work covered by the ledger. |
 | `work.title` | `Treatment study` | Work title. |
 | `work.type` | `manuscript` | Kind of work. |
@@ -262,3 +265,4 @@ These examples describe a masked export. In a working private ledger, omit `leve
 | `notes` | `Prepared for co-author review.` | Ledger comment, never source text. |
 | `level` | `masked` | Export level. |
 | `max_words` | `10` | Masked quote budget; also permits `null` for default masking. |
+| `withheld` | `[note, notes]` | Written by an export that withheld these fields; omitted in a working ledger. |

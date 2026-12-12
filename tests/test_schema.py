@@ -63,6 +63,37 @@ class SchemaTests(unittest.TestCase):
             with self.subTest(changes=changes):
                 self.assertFalse(validator.is_valid({**header, **changes}))
 
+    def test_private_record_fields(self):
+        validator = Draft202012Validator(SCHEMA)
+        validator.validate({**RECORD, "private": ["justification", "provenance.by"]})
+        validator.validate({**RECORD, "private": ["zotero_link"]})  # absent field: no effect
+        for private in [[], ["note", "note"], ["claim"], ["notes"], "note"]:
+            with self.subTest(private=private):
+                self.assertFalse(validator.is_valid({**RECORD, "private": private}))
+
+    def test_withheld_header_fields(self):
+        validator = Draft202012Validator({"$ref": "#/$defs/header", "$defs": SCHEMA["$defs"]})
+        header = {"schema_version": "0.6.0", "work": {"title": "Example", "type": "manuscript"},
+                  "level": "full"}
+        validator.validate({**header, "withheld": ["note", "notes"]})
+        validator.validate({**header, "withheld": ["description", "found_via.source"]})
+        for withheld in [[], ["note", "note"], ["claim"], "notes"]:
+            with self.subTest(withheld=withheld):
+                self.assertFalse(validator.is_valid({**header, "withheld": withheld}))
+
+    def test_withheld_placeholder_text_validates(self):
+        record = copy.deepcopy(RECORD)
+        record["justification"] = "withheld"
+        record["provenance"]["by"] = "withheld"
+        record["private"] = ["justification", "provenance.by"]
+        Draft202012Validator(SCHEMA).validate(record)
+
+    def test_v052_ledger_unchanged(self):
+        header = {"schema_version": "0.5.2", "work": {"title": "Example", "type": "manuscript"}}
+        ledger_validator = Draft202012Validator({"$ref": "#/$defs/header", "$defs": SCHEMA["$defs"]})
+        ledger_validator.validate(header)
+        Draft202012Validator(SCHEMA).validate(RECORD)
+
     def artifact_record(self, evidence_type):
         record = copy.deepcopy(RECORD)
         del record['no_identifier_reason']
