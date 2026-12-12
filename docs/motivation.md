@@ -49,7 +49,7 @@ The table below lists the sources for the individual fields.
 | `relation` | Loosely follows CiTO, the Citation Typing Ontology (Peroni & Shotton, 2012); see [the mapping](#relation-and-cito). `supports` and `contrasts` also match scite's citation classes (Nicholson et al., 2021) |
 | Claim, passage and justification in one record | Annotation for Transparent Inquiry links passages in a publication to annotations and underlying sources (Karcher & Weber, 2019) |
 | `provenance` | Records who asserted what and when, in the spirit of nanopublications (Groth et al., 2010); a record could be exported in that form |
-| `claim_id`, `importance`, `retrieved_via`, `found_via`, `quote_hash`, `no_identifier_reason`, `withdrawn`, `evidence_type`, `analysis`, `source_code`, `derived_from` | Our own proposals; to the best of our knowledge they do not follow an earlier source |
+| `claim_id`, `importance`, `retrieved_via`, `found_via`, `quote_hash`, `no_identifier_reason`, `withdrawn`, `evidence_type`, `analysis`, `source_code`, `derived_from`, `private`, `withheld` | Our own proposals; to the best of our knowledge they do not follow an earlier source |
 
 #### `relation` and CiTO
 

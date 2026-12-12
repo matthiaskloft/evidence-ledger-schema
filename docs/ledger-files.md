@@ -22,7 +22,13 @@ In YAML, quote dates (`date: "2026-10-30"`), since unquoted dates are not read a
 
 An exported ledger records its export level in the header. `level` is `full`, `masked`, or `locator`. At the masked level, `max_words` sets the word budget for masked quotes; `null` means default masking. How quotes are masked is up to the exporting tool.
 
-Source text belongs only in `quote`, `quote_prefix`, `quote_suffix`, and `quote_focus`. Masked and locator exports remove or shorten these fields and drop `locator.chunk`. A public ledger then keeps only locators and hashes. `note` and `notes` are exported unchanged, so they must never contain source text.
+Source text belongs only in `quote`, `quote_prefix`, `quote_suffix`, and `quote_focus`. Masked and locator exports remove or shorten these fields and drop `locator.chunk`. A public ledger then keeps only locators and hashes. `note` and `notes` are exported unchanged unless withheld (see below), so they must never contain source text.
+
+### Withheld fields
+
+A ledger shared outside the team may carry working notes, personal names, or reasoning that mentions unpublished or confidential matters. Since v0.6.0, a record can name such fields in `private`: `note`, `justification`, `importance_reason`, `contestable_reason`, `no_identifier_reason`, `zotero_link`, `provenance.by`, `provenance.manuscript_rev`, `found_via.source`. A public export withholds them. A withheld text field carries the fixed text `withheld`; a withheld link field such as `zotero_link` is removed instead. A name whose field the record lacks is allowed and has no effect.
+
+The export lists every field it replaced or removed anywhere in the file in the header's `withheld`, which may also name the header fields `notes` and `description`. Only exports write `withheld`, so the schema requires `level` next to it. A value is a placeholder only when it is exactly the text `withheld` and its field is listed in the header's `withheld`; every other value is data. `private` alone says nothing about a value: a working ledger and a `full` export keep the real text of marked fields. A field removed instead, such as `zotero_link`, leaves no trace in its record; the header's `withheld` says that some records lost it. Which fields a tool withholds, beyond those a record marks, is up to the exporting tool.
 
 ## Checks beyond the schema
 
