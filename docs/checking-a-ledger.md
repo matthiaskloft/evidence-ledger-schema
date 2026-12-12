@@ -92,7 +92,7 @@ Records with the same `claim_id` must agree on `importance`. An omitted `importa
 
 The schema already enforces that `max_words` needs `level`, that an integer `max_words` needs `level: masked`, and the range 1 to 25. No extra code is needed.
 
-The schema also checks that `withheld` in the header and `private` in a record are non-empty lists of unique, known field names. A field listed in `withheld` or `private` is held back, not data: report a check that needs it as "not checked", never as failed.
+The schema also checks that `withheld` in the header and `private` in a record are non-empty lists of unique, known field names.
 
 **Failure.** A recomputed hash that differs from the stored one, an unsupported hash version, a focus that breaks a rule above, a disagreement on `importance` within a `claim_id`, or an invalid dependency under check 2e. Report the record `id`, the rule, and the expected and actual values. For hashes, report both hex strings.
 
