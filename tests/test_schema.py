@@ -88,6 +88,24 @@ class SchemaTests(unittest.TestCase):
         record["private"] = ["justification", "provenance.by"]
         Draft202012Validator(SCHEMA).validate(record)
 
+    def test_placeholder_in_every_text_field_validates(self):
+        record = copy.deepcopy(RECORD)
+        for field in ("note", "justification", "importance_reason", "contestable_reason",
+                      "no_identifier_reason"):
+            record[field] = "withheld"
+        record["importance"] = "supporting"
+        record["provenance"]["manuscript_rev"] = "withheld"
+        record["found_via"] = {"route": "cited_in", "source": "withheld"}
+        Draft202012Validator(SCHEMA).validate(record)
+
+    def test_placeholder_justification_on_contestable_record_validates(self):
+        record = copy.deepcopy(RECORD)
+        del record["contestable_reason"]
+        record.update(contestable=True, relation="supports", quote="An example passage.",
+                      quote_hash="sha256-n2:" + "0" * 64, justification="withheld", locator={"page": 1},
+                      private=["justification"])
+        Draft202012Validator(SCHEMA).validate(record)
+
     def test_v052_ledger_unchanged(self):
         header = {"schema_version": "0.5.2", "work": {"title": "Example", "type": "manuscript"}}
         ledger_validator = Draft202012Validator({"$ref": "#/$defs/header", "$defs": SCHEMA["$defs"]})

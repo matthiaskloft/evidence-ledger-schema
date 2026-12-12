@@ -122,7 +122,7 @@
               }
             ]
           },
-          "description": "Written only by exports: fields replaced by the text \"withheld\" or removed anywhere in the file. Treat them as held back, not as data"
+          "description": "Written only by exports: fields replaced by the text \"withheld\" or removed anywhere in the file. A value is a placeholder only when it is exactly \"withheld\" and its field is listed here"
         }
       },
       "dependentRequired": {

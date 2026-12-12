@@ -60,7 +60,7 @@ One record links one claim to one source:
 
 A ledger is a list of records, with an optional header, kept next to the text it covers. It can be written as JSON, JSON Lines or YAML.
 
-Since v0.6.0, a record can list its private fields, such as `note` or `provenance.by`, in optional `private`, and an exported ledger lists the fields it held back in the header's optional `withheld`. A held-back field carries the text `withheld` (a link is removed) and is a placeholder, not data. See [withheld fields](docs/ledger-files.md#withheld-fields).
+Since v0.6.0, a record can list its private fields, such as `note` or `provenance.by`, in optional `private`, and an exported ledger lists the fields it held back in the header's optional `withheld`. A held-back field carries the text `withheld` (a link is removed); that text is a placeholder only when the header's `withheld` names its field. See [withheld fields](docs/ledger-files.md#withheld-fields).
 
 ## Analysis and implementation evidence
 
