@@ -80,6 +80,8 @@ class SchemaTests(unittest.TestCase):
         for withheld in [[], ["note", "note"], ["claim"], "notes"]:
             with self.subTest(withheld=withheld):
                 self.assertFalse(validator.is_valid({**header, "withheld": withheld}))
+        working = {k: v for k, v in header.items() if k != "level"}
+        self.assertFalse(validator.is_valid({**working, "withheld": ["note"]}))
 
     def test_withheld_placeholder_text_validates(self):
         record = copy.deepcopy(RECORD)
