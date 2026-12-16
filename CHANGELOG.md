@@ -2,6 +2,17 @@
 
 Schema releases are independent of MCP server releases and use `schema-vX.Y.Z` tags.
 
+## [0.7.0] - 2026-12-16
+
+- Add `evidence_type: inference` for the authors' own derived claims and positions, with three fields allowed only there: `inference_type` (`synthesis`, `transfer`, `deduction` or `position`) and `argument` are required; `argued_in` is optional and limited to positions.
+- Allow `derived_from` on inferences, with at least one premise. It is required unless `inference_type` is `position`. Premises are records in the same ledger. Analysis records are unchanged.
+- An inference has no `key`, quote, quote hash, justification, locator, bibliographic identifier, Zotero link, `found_via` or artifact. Its `argument` takes the place of quote evidence and is required whether or not the claim is contestable. `relation` is limited to `supports` and `partially_supports`.
+- Add the `retrieved_via` value `inference`, required for inferences and rejected for every other type.
+- Add `argument` to the names allowed in `private` and `withheld`.
+- Extend the checking guide to inferences: premises, withdrawn premises, coverage and support.
+- `key` stays required for every other evidence type.
+- Additive minor release: every valid v0.6.0 ledger stays valid; no migration needed. Update the schema identifier and title.
+
 ## [0.6.0] - 2026-12-12
 
 - Add optional record field `private`: a non-empty list of unique field names (`note`, `justification`, `importance_reason`, `contestable_reason`, `no_identifier_reason`, `zotero_link`, `provenance.by`, `provenance.manuscript_rev`, `found_via.source`) that public exports must withhold. A name whose field the record lacks has no effect.
