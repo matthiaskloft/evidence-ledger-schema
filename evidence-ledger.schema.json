@@ -12,7 +12,6 @@
     "claim_type",
     "contestable",
     "anchor",
-    "key",
     "relation",
     "retrieved_via",
     "provenance"
@@ -293,7 +292,7 @@
     },
     "key": {
       "$ref": "#/$defs/text",
-      "description": "Citation key for a reference, or a local identifier for an analysis, implementation, or inference. An inference's key must differ from every citation key."
+      "description": "Citation key for a reference, or a local identifier for an analysis or implementation. Required, except that an inference has no key."
     },
     "doi": {
       "type": "string",
@@ -805,6 +804,7 @@
           "argument"
         ],
         "properties": {
+          "key": false,
           "quote": false,
           "quote_prefix": false,
           "quote_suffix": false,
@@ -848,6 +848,9 @@
         }
       },
       "else": {
+        "required": [
+          "key"
+        ],
         "properties": {
           "inference_type": false,
           "argument": false,

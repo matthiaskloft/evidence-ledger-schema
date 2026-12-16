@@ -245,10 +245,10 @@ class SchemaTests(unittest.TestCase):
 
     def inference_record(self, inference_type='synthesis'):
         record = copy.deepcopy(RECORD)
-        for field in ['no_identifier_reason', 'contestable_reason']:
+        for field in ['key', 'no_identifier_reason', 'contestable_reason']:
             del record[field]
         record.update(evidence_type='inference', inference_type=inference_type, contestable=True,
-                      key='mulch-both-sites', relation='supports', retrieved_via='inference',
+                      relation='supports', retrieved_via='inference',
                       argument='Both premises report higher soil moisture under mulch.')
         if inference_type != 'position':
             record['derived_from'] = ['R-0010', 'R-0011']
@@ -271,7 +271,7 @@ class SchemaTests(unittest.TestCase):
         validator = Draft202012Validator(SCHEMA)
         for inference_type in ['synthesis', 'transfer', 'deduction']:
             record = self.inference_record(inference_type)
-            for missing in ['argument', 'inference_type', 'derived_from', 'key']:
+            for missing in ['argument', 'inference_type', 'derived_from']:
                 with self.subTest(inference_type=inference_type, missing=missing):
                     self.assertFalse(validator.is_valid(
                         {k: v for k, v in record.items() if k != missing}))
@@ -293,7 +293,7 @@ class SchemaTests(unittest.TestCase):
         validator = Draft202012Validator(SCHEMA)
         artifact = {'path': 'result.txt', 'sha256': 'a' * 64, 'locator': 'Line 1'}
         fields = {
-            'quote': 'Example', 'quote_hash': 'sha256-n2:' + '0' * 64, 'justification': 'Example',
+            'key': 'example2026', 'quote': 'Example', 'quote_hash': 'sha256-n2:' + '0' * 64, 'justification': 'Example',
             'locator': {'page': 1}, 'doi': '10.12345/example', 'isbn': '978-0-00-000000-2',
             'url': 'https://example.org/', 'no_identifier_reason': 'Example',
             'zotero_link': 'zotero://select/library/items/ABCD1234',
@@ -309,6 +309,7 @@ class SchemaTests(unittest.TestCase):
                   self.artifact_record('analysis_output'), self.artifact_record('source_code')]
         for record in others:
             validator.validate(record)
+            self.assertFalse(validator.is_valid({k: v for k, v in record.items() if k != 'key'}))
             for changes in [{'inference_type': 'synthesis'}, {'argument': 'Example'},
                             {'argued_in': 'Discussion'}, {'retrieved_via': 'inference'}]:
                 with self.subTest(evidence_type=record.get('evidence_type'), changes=changes):

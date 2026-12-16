@@ -6,7 +6,7 @@ This document lists every field of a record and of the ledger header. The [schem
 
 **Many fields are optional. You do not need to populate the entire field reference or example table.** Omit unused optional fields; an empty string or `null` is not a substitute unless the field explicitly permits it.
 
-Every record requires these ten top-level fields: `id`, `claim_id`, `claim`, `claim_type`, `contestable`, `anchor`, `key`, `relation`, `retrieved_via`, and `provenance`. Additional requirements depend on the record: for example, contestable claims other than inferences require excerpts and hashes, references require an identifier or a reason for its absence, analysis/code records require their corresponding artifact object, and inferences require `inference_type` and `argument`.
+Every record requires these nine top-level fields: `id`, `claim_id`, `claim`, `claim_type`, `contestable`, `anchor`, `relation`, `retrieved_via`, and `provenance`. Every record except an inference also requires `key`. Additional requirements depend on the record: for example, contestable claims other than inferences require excerpts and hashes, references require an identifier or a reason for its absence, analysis/code records require their corresponding artifact object, and inferences require `inference_type` and `argument`.
 
 Read the **Required** column as follows:
 
@@ -55,7 +55,7 @@ Which work is cited. A source can be any document, such as an article, a book, a
 
 | Field | Required | Values | Meaning |
 | --- | --- | --- | --- |
-| `key` | yes | text | Citation key for a reference, or a local identifier for an analysis, implementation, or inference. An inference's key must differ from every citation key, because the coverage check matches citations by key. |
+| `key` | yes, except inferences | text | Citation key for a reference, or a local identifier for an analysis or implementation. An inference has no source and therefore no key; its `id` identifies it. |
 | `doi` | one of the four | `10.` DOI | DOI of the source. |
 | `isbn` | one of the four | ISBN | ISBN of the source. |
 | `url` | one of the four | `http(s)://` link | Stable link, for example to a repository or archive. |
@@ -199,7 +199,7 @@ A factual claim without evidence is not a position. Find evidence for it or drop
 
 `derived_from` lists the premises: every record the argument relies on. They are records in the same ledger, of any evidence type, including other inferences. Every inference needs at least one, except a `position`, which omits the field when it has none. To use a claim from another work, such as a companion paper, record that work as a reference in this ledger and list that record.
 
-An inference keeps the ten fields every record requires. `key` is a local identifier, `retrieved_via` is `inference`, and `relation` is `supports`, or `partially_supports` when the argument leaves a gap. `contestable` is usually `true`; with `false`, the record needs `contestable_reason`. The quote fields, `quote_hash`, `justification`, `locator`, `doi`, `isbn`, `url`, `no_identifier_reason`, `zotero_link`, `found_via`, `analysis` and `source_code` are not allowed.
+An inference keeps the nine fields every record requires. `retrieved_via` is `inference`, and `relation` is `supports`, or `partially_supports` when the argument leaves a gap. `contestable` is usually `true`; with `false`, the record needs `contestable_reason`. `key`, the quote fields, `quote_hash`, `justification`, `locator`, `doi`, `isbn`, `url`, `no_identifier_reason`, `zotero_link`, `found_via`, `analysis` and `source_code` are not allowed.
 
 These invented records show a synthesis of two recorded results and a position:
 
@@ -210,7 +210,6 @@ These invented records show a synthesis of two recorded results and a position:
   claim_type: empirical
   contestable: true
   anchor: {exact: "Mulching kept the soil moist at both sites."}
-  key: mulch-both-sites
   evidence_type: inference
   inference_type: synthesis
   derived_from: [R-0010, R-0011]
@@ -224,7 +223,6 @@ These invented records show a synthesis of two recorded results and a position:
   claim_type: method
   contestable: true
   anchor: {exact: "Field trials should report soil moisture by depth."}
-  key: report-by-depth
   evidence_type: inference
   inference_type: position
   argued_in: "Discussion, section 4.2"

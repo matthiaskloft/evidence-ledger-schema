@@ -97,7 +97,7 @@ For implementation evidence, use `evidence_type: source_code` with `source_code:
 
 ## The authors' own inferences
 
-Some claims rest on no source: the authors combine recorded claims into a conclusion, or take a position they argue in the text. Since v0.7.0, `evidence_type: inference` records these, so that a reader can tell them from a claim nobody recorded. `inference_type` is `synthesis`, `transfer`, `deduction` or `position`, `argument` gives the reasoning in the authors' own words, and `derived_from` lists the records used as premises. Only a `position` may omit `derived_from`; it can name the place of the argument in `argued_in`. An inference has no source, locator or quote fields. See the [field reference](docs/fields.md#inferences-v070) for an example.
+Some claims rest on no source: the authors combine recorded claims into a conclusion, or take a position they argue in the text. Since v0.7.0, `evidence_type: inference` records these, so that a reader can tell them from a claim nobody recorded. `inference_type` is `synthesis`, `transfer`, `deduction` or `position`, `argument` gives the reasoning in the authors' own words, and `derived_from` lists the records used as premises. Only a `position` may omit `derived_from`; it can name the place of the argument in `argued_in`. An inference has no `key`, source, locator or quote fields. See the [field reference](docs/fields.md#inferences-v070) for an example.
 
 ## Getting started
 
