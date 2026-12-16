@@ -498,7 +498,7 @@
     },
     "withdrawn": {
       "$ref": "#/$defs/text",
-      "description": "Set when the authors withdraw this citation: the reason. Review status (open, checked, disputed, unverifiable) is derived from the review log, not stored here"
+      "description": "Set when the authors withdraw this record: the reason. Review status (open, checked, disputed, unverifiable) is derived from the review log, not stored here"
     },
     "derived_from": {
       "type": "array",
@@ -581,7 +581,7 @@
         "deduction",
         "position"
       ],
-      "description": "Inference only. synthesis combines recorded claims; transfer carries a result over to a new setting; deduction follows from recorded claims; position is the authors' stance, argued in the text."
+      "description": "Inference only. synthesis combines recorded claims into a broader one; transfer applies a recorded claim to a setting it was not shown for; deduction follows necessarily from the premises; position is a judgement, recommendation or open question that existing sources and results do not settle, argued in the text."
     },
     "argument": {
       "$ref": "#/$defs/text",

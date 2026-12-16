@@ -86,7 +86,7 @@ How the source was found and read.
 
 | Field | Required | Values | Meaning |
 | --- | --- | --- | --- |
-| `retrieved_via` | yes | `zotero-fulltext`, `pdf`, `web`, `human`, `memory`, `analysis_output`, `source_code`, `inference` | How the quote was obtained. `memory` flags a quote that was not read from the source. Inferences must use `inference`; no other type may. |
+| `retrieved_via` | yes | `zotero-fulltext`, `pdf`, `web`, `human`, `memory`, `analysis_output`, `source_code`, `inference` | How the evidence was obtained. `memory` flags a quote that was not read from the source. Inferences must use `inference`; no other type may. |
 | `found_via.route` | if `found_via` is present | `memory`, `web_search`, `database_search`, `cited_in`, `coauthor`, `other` | How the source was found. |
 | `found_via.source` | no | text | The citing work, search query, or a note. |
 
@@ -106,7 +106,7 @@ Who wrote the record, and when.
 
 | Field | Required | Values | Meaning |
 | --- | --- | --- | --- |
-| `withdrawn` | no | text | Set when the authors withdraw the citation: the reason. Review status is kept in a review log, not here. |
+| `withdrawn` | no | text | Set when the authors withdraw the record: the reason. Review status is kept in a review log, not here. |
 | `private` | no | non-empty list of unique field names from `note`, `justification`, `argument`, `importance_reason`, `contestable_reason`, `no_identifier_reason`, `zotero_link`, `provenance.by`, `provenance.manuscript_rev`, `found_via.source` | This record's fields that are private and must be withheld from public exports. A name whose field the record lacks has no effect. See [withheld fields](ledger-files.md#withheld-fields). |
 
 
@@ -162,7 +162,7 @@ References, analyses and code records share the contestability rules: contestabl
 
 ### What `derived_from` means
 
-`derived_from` links an analysis record to other evidence records used as inputs or premises. For example, `R-0001` records an estimate from study A, `R-0002` records an estimate from study B, and `R-0003` records a pooled estimate computed from those two estimates. The pooled-result record can contain:
+`derived_from` links an analysis or an inference to the records it uses as inputs or premises. For example, for an analysis, `R-0001` records an estimate from study A, `R-0002` records an estimate from study B, and `R-0003` records a pooled estimate computed from those two estimates. The pooled-result record can contain:
 
 ```yaml
 id: R-0003
@@ -180,11 +180,24 @@ An inference records a claim that rests on the authors' own reasoning rather tha
 
 | Field | Required | Values | Meaning |
 | --- | --- | --- | --- |
-| `inference_type` | for `inference` only | `synthesis`, `transfer`, `deduction`, `position` | `synthesis` combines recorded claims; `transfer` carries a result over to a new setting; `deduction` follows from recorded claims; `position` is the authors' stance, argued in the text. |
+| `inference_type` | for `inference` only | `synthesis`, `transfer`, `deduction`, `position` | Which kind of reasoning; see [choosing the type](#choosing-the-type). |
 | `argument` | for `inference` only | text | The reasoning in the authors' own words: how the premises lead to the claim, or why the authors take the position. For `partially_supports`, it names the gap. Exported at every level unless withheld, so never source text. |
 | `argued_in` | no, `position` only | text | Where the text argues the position, such as a section label. Location only, never an excerpt. |
 
-`derived_from` lists the premises. They are records in the same ledger, of any evidence type, including other inferences. Every inference needs at least one, except a `position`, which omits the field when it has none. To use a claim from another work, such as a companion paper, record that work as a reference in this ledger and list that record.
+### Choosing the type
+
+First check that the claim is an inference. If a source states it, record a `reference`. If the authors computed or observed it, record an `analysis_output`. Otherwise choose by how the claim relates to its premises:
+
+- `synthesis`: combines recorded claims into a broader one that no single premise states.
+- `deduction`: follows necessarily. If the premises hold, the claim holds.
+- `transfer`: applies a recorded claim to a population, setting or method it was not shown for.
+- `position`: a judgement, a recommendation or an open question that existing sources and results do not settle, argued in the text.
+
+A factual claim without evidence is not a position. Find evidence for it or drop the claim. A position that rests on recorded claims lists them in `derived_from`.
+
+### Premises and other fields
+
+`derived_from` lists the premises: every record the argument relies on. They are records in the same ledger, of any evidence type, including other inferences. Every inference needs at least one, except a `position`, which omits the field when it has none. To use a claim from another work, such as a companion paper, record that work as a reference in this ledger and list that record.
 
 An inference keeps the ten fields every record requires. `key` is a local identifier, `retrieved_via` is `inference`, and `relation` is `supports`, or `partially_supports` when the argument leaves a gap. `contestable` is usually `true`; with `false`, the record needs `contestable_reason`. The quote fields, `quote_hash`, `justification`, `locator`, `doi`, `isbn`, `url`, `no_identifier_reason`, `zotero_link`, `found_via`, `analysis` and `source_code` are not allowed.
 

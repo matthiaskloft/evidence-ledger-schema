@@ -263,7 +263,6 @@ class SchemaTests(unittest.TestCase):
         validator.validate({**position, 'argued_in': 'Discussion, section 4.2'})
         validator.validate({**position, 'derived_from': ['R-0010']})
         validator.validate({**self.inference_record(), 'relation': 'partially_supports'})
-        validator.validate({**self.inference_record(), 'argument': 'withheld', 'private': ['argument']})
         noncontestable = {**self.inference_record(), 'contestable': False}
         self.assertFalse(validator.is_valid(noncontestable))
         validator.validate({**noncontestable, 'contestable_reason': 'Follows directly'})
@@ -324,7 +323,7 @@ class SchemaTests(unittest.TestCase):
         headers = Draft202012Validator({"$ref": "#/$defs/header", "$defs": SCHEMA["$defs"]})
         header = {'schema_version': '0.7.0', 'work': {'title': 'Example', 'type': 'manuscript'},
                   'level': 'full'}
-        records.validate({**self.inference_record(), 'private': ['argument']})
+        records.validate({**self.inference_record(), 'argument': 'withheld', 'private': ['argument']})
         headers.validate({**header, 'withheld': ['argument']})
         for name in ['argued_in', 'inference_type']:
             with self.subTest(name=name):
