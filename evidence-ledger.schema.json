@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/matthiaskloft/evidence-ledger-schema/schema-v0.6.0/evidence-ledger.schema.json",
-  "title": "Evidence ledger record (v0.6.0)",
-  "description": "One record links a claim to a reference passage, analysis result, or implementation. See README.md for ledger file shapes.",
+  "$id": "https://raw.githubusercontent.com/matthiaskloft/evidence-ledger-schema/schema-v0.7.0/evidence-ledger.schema.json",
+  "title": "Evidence ledger record (v0.7.0)",
+  "description": "One record links a claim to a reference passage, analysis result, implementation, or the authors' own inference. See README.md for ledger file shapes.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -207,6 +207,7 @@
       "enum": [
         "note",
         "justification",
+        "argument",
         "importance_reason",
         "contestable_reason",
         "no_identifier_reason",
@@ -254,7 +255,7 @@
     "contestable": {
       "type": "boolean",
       "default": true,
-      "description": "true = full evidence required (Moravcsik's active citation). Defaults to true; setting false needs contestable_reason"
+      "description": "true = full evidence required (Moravcsik's active citation); for an inference, argument takes its place. Defaults to true; setting false needs contestable_reason"
     },
     "contestable_reason": {
       "$ref": "#/$defs/text",
@@ -292,7 +293,7 @@
     },
     "key": {
       "$ref": "#/$defs/text",
-      "description": "Citation key for a reference, or a local identifier for an analysis or implementation."
+      "description": "Citation key for a reference, or a local identifier for an analysis, implementation, or inference. An inference's key must differ from every citation key."
     },
     "doi": {
       "type": "string",
@@ -419,8 +420,10 @@
         "human",
         "memory",
         "analysis_output",
-        "source_code"
-      ]
+        "source_code",
+        "inference"
+      ],
+      "description": "How the evidence was obtained. inference is required for, and limited to, evidence_type inference"
     },
     "found_via": {
       "type": "object",
@@ -504,7 +507,7 @@
         "type": "string",
         "pattern": "^R-[0-9]{4,}$"
       },
-      "description": "Optional IDs of evidence records used by this analysis. References must exist in this ledger and form an acyclic graph without self references."
+      "description": "IDs of the records used by this analysis, or the premises of this inference. Required for an inference unless inference_type is position. References must exist in this ledger and form an acyclic graph without self references."
     },
     "quote_focus": {
       "$ref": "#/$defs/text",
@@ -514,10 +517,11 @@
       "enum": [
         "reference",
         "analysis_output",
-        "source_code"
+        "source_code",
+        "inference"
       ],
       "default": "reference",
-      "description": "Optional; omission means reference. Choose by what supports the claim, regardless of file format: what a source states, a computed or observed result, or the implementation itself."
+      "description": "Optional; omission means reference. Choose by what supports the claim, regardless of file format: what a source states, a computed or observed result, the implementation itself, or the authors' own reasoning."
     },
     "analysis": {
       "type": "object",
@@ -570,6 +574,23 @@
       "$ref": "#/$defs/artifact",
       "description": "Implementation file; locator names the symbol and optionally lines. Exact byte hash pins the file."
     },
+    "inference_type": {
+      "enum": [
+        "synthesis",
+        "transfer",
+        "deduction",
+        "position"
+      ],
+      "description": "Inference only. synthesis combines recorded claims; transfer carries a result over to a new setting; deduction follows from recorded claims; position is the authors' stance, argued in the text."
+    },
+    "argument": {
+      "$ref": "#/$defs/text",
+      "description": "Inference only: the reasoning in the authors' own words. Exported at every level unless withheld: never paste source text here"
+    },
+    "argued_in": {
+      "$ref": "#/$defs/text",
+      "description": "Position only: where the text argues the position, such as a section label. Location only, never an excerpt"
+    },
     "private": {
       "type": "array",
       "minItems": 1,
@@ -590,11 +611,23 @@
         }
       },
       "then": {
-        "required": [
-          "quote",
-          "quote_hash",
-          "justification"
-        ]
+        "if": {
+          "required": [
+            "evidence_type"
+          ],
+          "properties": {
+            "evidence_type": {
+              "const": "inference"
+            }
+          }
+        },
+        "else": {
+          "required": [
+            "quote",
+            "quote_hash",
+            "justification"
+          ]
+        }
       },
       "else": {
         "required": [
@@ -624,8 +657,7 @@
       },
       "else": {
         "properties": {
-          "analysis": false,
-          "derived_from": false
+          "analysis": false
         }
       }
     },
@@ -677,6 +709,16 @@
                   "const": "source_code"
                 }
               }
+            },
+            {
+              "required": [
+                "evidence_type"
+              ],
+              "properties": {
+                "evidence_type": {
+                  "const": "inference"
+                }
+              }
             }
           ]
         }
@@ -722,6 +764,100 @@
             }
           }
         ]
+      }
+    },
+    {
+      "if": {
+        "not": {
+          "required": [
+            "evidence_type"
+          ],
+          "properties": {
+            "evidence_type": {
+              "enum": [
+                "analysis_output",
+                "inference"
+              ]
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "derived_from": false
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "evidence_type"
+        ],
+        "properties": {
+          "evidence_type": {
+            "const": "inference"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "inference_type",
+          "argument"
+        ],
+        "properties": {
+          "quote": false,
+          "quote_prefix": false,
+          "quote_suffix": false,
+          "quote_focus": false,
+          "quote_hash": false,
+          "justification": false,
+          "locator": false,
+          "doi": false,
+          "isbn": false,
+          "url": false,
+          "no_identifier_reason": false,
+          "zotero_link": false,
+          "found_via": false,
+          "relation": {
+            "enum": [
+              "supports",
+              "partially_supports"
+            ]
+          },
+          "retrieved_via": {
+            "const": "inference"
+          },
+          "derived_from": {
+            "minItems": 1
+          }
+        },
+        "if": {
+          "properties": {
+            "inference_type": {
+              "const": "position"
+            }
+          }
+        },
+        "else": {
+          "required": [
+            "derived_from"
+          ],
+          "properties": {
+            "argued_in": false
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "inference_type": false,
+          "argument": false,
+          "argued_in": false,
+          "retrieved_via": {
+            "not": {
+              "const": "inference"
+            }
+          }
+        }
       }
     }
   ]

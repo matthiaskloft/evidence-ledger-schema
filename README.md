@@ -9,7 +9,7 @@
 
 ## What is a ledger?
 
-A ledger is a running record, like an accounting book, where each entry is written down once and can be checked later. An evidence ledger is such a record for claims and their evidence: one entry for each claim in a text, saying which source backs it and where. Evidence can come from a reference document, an analysis result, or source code.
+A ledger is a running record, like an accounting book, where each entry is written down once and can be checked later. An evidence ledger is such a record for claims and their evidence: one entry for each claim in a text, saying which source backs it and where. Evidence can come from a reference document, an analysis result, or source code. A claim can also rest on the authors' own reasoning.
 
 ## Transparent citations with LLMs
 
@@ -64,7 +64,7 @@ Since v0.6.0, a record can list its private fields, such as `note` or `provenanc
 
 ## Analysis and implementation evidence
 
-Schema v0.6.0 also supports analysis results and source code, introduced in v0.5.0. Optional `evidence_type` selects what supports the claim: `reference` (the default, including official documentation), `analysis_output` (a computed or observed result), or `source_code` (the implementation itself). Choose by the evidence's role, regardless of file format. Existing server releases may support only earlier schema versions.
+Schema v0.7.0 also supports analysis results and source code, introduced in v0.5.0. Optional `evidence_type` selects what supports the claim: `reference` (the default, including official documentation), `analysis_output` (a computed or observed result), `source_code` (the implementation itself), or `inference` (the authors' own reasoning, see [below](#the-authors-own-inferences)). Choose by the evidence's role, regardless of file format. Existing server releases may support only earlier schema versions.
 
 This invented analysis record points to a result file containing exactly `estimate = -0.25` followed by a newline. Prefer a rendered report when available; record the script separately:
 
@@ -95,9 +95,13 @@ This invented analysis record points to a result file containing exactly `estima
 
 For implementation evidence, use `evidence_type: source_code` with `source_code: {path: src/model.py, sha256: <64 lowercase hex digits>, locator: "fit_model, lines 42–48"}` instead of `analysis`. Put the exact code excerpt in `quote`. Each report, script, or code artifact accepts exactly one of local `path` or HTTPS `url`. A GitHub URL should identify a specific file at a pinned commit, rather than the repository homepage. Hash the raw file contents, not the GitHub page. A file hash verifies identity; it does not establish correctness or prove that a script generated a report. See the [field reference](docs/fields.md#evidence-types-and-artifacts-v050) and [verification rules](docs/checking-a-ledger.md#additional-v050-checks).
 
+## The authors' own inferences
+
+Some claims rest on no source: the authors combine recorded claims into a conclusion, or take a position they argue in the text. Since v0.7.0, `evidence_type: inference` records these, so that a reader can tell them from a claim nobody recorded. `inference_type` is `synthesis`, `transfer`, `deduction` or `position`, `argument` gives the reasoning in the authors' own words, and `derived_from` lists the records used as premises. Only a `position` may omit `derived_from`; it can name the place of the argument in `argued_in`. An inference has no source, locator or quote fields. See the [field reference](docs/fields.md#inferences-v070) for an example.
+
 ## Getting started
 
-1. When you cite a source, write one record per claim and source into the ledger.
+1. When you cite a source, write one record per claim and source into the ledger. Record your own conclusions and positions as inferences.
 2. Validate the records against [evidence-ledger.schema.json](evidence-ledger.schema.json) with any JSON Schema 2020-12 validator.
 3. Check the ledger with your own tools, following [Checking a ledger](docs/checking-a-ledger.md), or use the [evidence-ledger-mcp server](https://github.com/matthiaskloft/evidence-ledger-mcp).
 
