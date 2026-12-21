@@ -6,7 +6,7 @@ This document lists every field of a record and of the ledger header. The [schem
 
 **Many fields are optional. You do not need to populate the entire field reference or example table.** Omit unused optional fields; an empty string or `null` is not a substitute unless the field explicitly permits it.
 
-Every record requires these ten top-level fields: `id`, `claim_id`, `claim`, `claim_type`, `contestable`, `anchor`, `key`, `relation`, `retrieved_via`, and `provenance`. Additional requirements depend on the record: for example, contestable claims require excerpts and hashes, references require an identifier or a reason for its absence, and analysis/code records require their corresponding artifact object.
+Every record requires these eight top-level fields: `id`, `claim_id`, `claim`, `claim_type`, `contestable`, `anchor`, `relation`, and `provenance`. Every record except an [inference](#inferences-v070) also requires `key` and `retrieved_via`. Additional requirements depend on the record: for example, contestable claims require a justification and, except for inferences, excerpts and hashes, references require an identifier or a reason for its absence, and analysis/code records require their corresponding artifact object.
 
 Read the **Required** column as follows:
 
@@ -23,7 +23,7 @@ An optional object can have required children: `analysis.script` is optional, bu
 
 For example, you can omit `evidence_type` for a reference record, `importance` when unassessed, and `note` when there is nothing to add. Omission of `evidence_type` means `reference`; it does not make other required fields optional. In particular, `contestable` must be supplied even though its schema annotation gives a default of `true`.
 
-"If contestable" means required when `contestable` is `true`. Bibliographic identifier requirements apply to reference records only; analysis and code records instead require their artifact objects.
+"If contestable" means required when `contestable` is `true`. Bibliographic identifier requirements apply to reference records only; analysis and code records instead require their artifact objects, and inferences require neither.
 
 ## Record
 
@@ -40,7 +40,7 @@ What is claimed, and where in the text.
 | `claim_id` | yes | `C-` plus four or more digits | ID of the claim. Records backing the same claim share it. |
 | `claim` | yes | text | The claim, in words. |
 | `claim_type` | yes | `empirical`, `definition`, `method`, `background` | Kind of claim. Descriptive only. |
-| `contestable` | yes | `true` or `false` | `true` means the claim needs full evidence: `quote`, `quote_hash`, and `justification`, plus the evidence location for its type. Use `true` unless the claim is clearly uncontested. Empirical and theoretical claims both count, for example a claim that another theory assumes something different. |
+| `contestable` | yes | `true` or `false` | `true` means the claim needs full evidence: `quote`, `quote_hash`, and `justification`, plus the evidence location for its type; an inference needs only `justification`. Use `true` unless the claim is clearly uncontested. Empirical and theoretical claims both count, for example a claim that another theory assumes something different. |
 | `contestable_reason` | if `contestable` is `false` | text | Why the claim needs no full evidence. |
 | `importance` | no | `critical`, `substantial`, `supporting` | How much the work depends on the claim. Omitted means not assessed. Records with the same `claim_id` must agree. |
 | `importance_reason` | no, needs `importance` | text | Why the work depends on the claim to this degree. |
@@ -55,7 +55,7 @@ Which work is cited. A source can be any document, such as an article, a book, a
 
 | Field | Required | Values | Meaning |
 | --- | --- | --- | --- |
-| `key` | yes | text | Citation key for a reference, or a local identifier for an analysis or implementation. |
+| `key` | yes, except inferences | text | Citation key for a reference, or a local identifier for an analysis or implementation. |
 | `doi` | one of the four | `10.` DOI | DOI of the source. |
 | `isbn` | one of the four | ISBN | ISBN of the source. |
 | `url` | one of the four | `http(s)://` link | Stable link, for example to a repository or archive. |
@@ -72,12 +72,12 @@ Where the source backs the claim, and how.
 | `locator.page` | one of the four | number or text | Page, for example `4` or `"e12"`. |
 | `locator.section`, `locator.figure`, `locator.table` | one of the four | text | Section, figure, or table. |
 | `locator.chunk` | no | `index`, `sha256`, optional `attachment` | Lookup hint into a full-text index. Dropped from exports. |
-| `quote` | if contestable | text | Exact reference passage, analysis result excerpt (a number or table row is valid), or code excerpt. |
+| `quote` | if contestable, except inferences | text | Exact reference passage, analysis result excerpt (a number or table row is valid), or code excerpt. |
 | `quote_prefix`, `quote_suffix` | no, need `quote` | text | Source text right before or after the quote, to tell repeated passages apart. Removed from masked and locator exports. |
 | `quote_focus` | no, needs `quote` | text | The phrase within `quote` that carries the claim. Occurs exactly once, covers whole words, at most 25 words. |
-| `quote_hash` | if contestable | `sha256-n2:` plus 64 hex digits | Hash of the normalized quote, so the quote can be checked without being shared. See [quote hashing](ledger-files.md#quote-hashing). |
+| `quote_hash` | if contestable, except inferences | `sha256-n2:` plus 64 hex digits | Hash of the normalized quote, so the quote can be checked without being shared. See [quote hashing](ledger-files.md#quote-hashing). |
 | `relation` | yes | `supports`, `partially_supports`, `background`, `method`, `contrasts` | How the source relates to the claim. Contradicting evidence is recorded as `contrasts`, not dropped. See [the definitions](checking-a-ledger.md#6-support-check). |
-| `justification` | if contestable | text | How the passage, result, or implementation relates to the claim, and why. For `partially_supports`, it names the missing part, the narrower condition or the qualification. |
+| `justification` | if contestable | text | How the passage, result, or implementation relates to the claim, and why. For an inference, the authors' reasoning. For `partially_supports`, it names the missing part, the narrower condition or the qualification. |
 | `note` | no | text | Free comment. Exported, so never source text. |
 
 ## Retrieval
@@ -86,7 +86,7 @@ How the source was found and read.
 
 | Field | Required | Values | Meaning |
 | --- | --- | --- | --- |
-| `retrieved_via` | yes | `zotero-fulltext`, `pdf`, `web`, `human`, `memory`, `analysis_output`, `source_code` | How the quote was obtained. `memory` flags a quote that was not read from the source. |
+| `retrieved_via` | yes, except inferences | `zotero-fulltext`, `pdf`, `web`, `human`, `memory`, `analysis_output`, `source_code` | How the quote was obtained. `memory` flags a quote that was not read from the source. |
 | `found_via.route` | if `found_via` is present | `memory`, `web_search`, `database_search`, `cited_in`, `coauthor`, `other` | How the source was found. |
 | `found_via.source` | no | text | The citing work, search query, or a note. |
 
@@ -137,7 +137,7 @@ Choose according to what supports the claim, regardless of file format. A notebo
 
 | Field | Required | Values | Meaning |
 | --- | --- | --- | --- |
-| `evidence_type` | no | `reference`, `analysis_output`, `source_code` | Omission means `reference`; validators need not insert the default. `reference` means what a source states, including official documentation; `analysis_output` means a computed or observed result; `source_code` means the implementation itself. |
+| `evidence_type` | no | `reference`, `analysis_output`, `source_code`, `inference` | Omission means `reference`; validators need not insert the default. `reference` means what a source states, including official documentation; `analysis_output` means a computed or observed result; `source_code` means the implementation itself; `inference` means the authors' own reasoning, see [inferences](#inferences-v070). |
 | `analysis` | for `analysis_output` only | object | Report and optional generating script. Required even for noncontestable analysis records. |
 | `analysis.report` | with `analysis` | artifact object | Primary evidence. Prefer the rendered report; a notebook or machine-readable output is valid when no rendered report exists. |
 | `analysis.report.path` | unless `url` | nonblank text | Local file path relative to the ledger file, or absolute path. Exactly one of `path` or `url` is required. |
@@ -154,15 +154,15 @@ Choose according to what supports the claim, regardless of file format. A notebo
 | `source_code.url` | instead of `path` | HTTPS URL | Specific implementation file, preferably pinned to a commit. A repository homepage alone does not locate the file. |
 | `source_code.sha256` | yes | 64 lowercase hex digits | Exact byte hash pinning the code file. |
 | `source_code.locator` | yes | nonblank text | Symbol and optionally line range, for example `fit_model, lines 42–48`. No code excerpt here. |
-| `derived_from` | no, analysis only | unique list of `R-` IDs | Evidence records used by this analysis; an empty list means no dependencies recorded, not that none exist. Check existence and cycles outside the schema. |
+| `derived_from` | no, analysis and inference only | unique list of `R-` IDs | Records used by this analysis, or the premises of this inference; an empty list means no dependencies recorded, not that none exist. Check existence and cycles outside the schema. |
 
 Analysis and code records use their artifact's locator; top-level `locator` is for references only. They need no bibliographic identifier or `no_identifier_reason`. Optional DOI, ISBN, or URL metadata may still identify an archived artifact. Their `retrieved_via` describes how evidence was read: use `analysis_output` or `source_code` for direct file inspection, or an existing route such as `pdf` or `web` where appropriate.
 
-All types retain the contestability rules: contestable records need `quote`, `quote_hash`, and `justification`; noncontestable records need `contestable_reason`. Source excerpts belong only in the quote fields. Artifact objects cannot be mixed between types. Script links record provenance; they do not prove that a script produced the report.
+References, analyses and code records share the contestability rules: contestable records need `quote`, `quote_hash`, and `justification`; noncontestable records need `contestable_reason`. Source excerpts belong only in the quote fields. Artifact objects cannot be mixed between types. Script links record provenance; they do not prove that a script produced the report.
 
 ### What `derived_from` means
 
-`derived_from` links an analysis record to other evidence records used as inputs or premises. For example, `R-0001` records an estimate from study A, `R-0002` records an estimate from study B, and `R-0003` records a pooled estimate computed from those two estimates. The pooled-result record can contain:
+`derived_from` links an analysis or an inference to other records used as inputs or premises. For example, for an analysis, `R-0001` records an estimate from study A, `R-0002` records an estimate from study B, and `R-0003` records a pooled estimate computed from those two estimates. The pooled-result record can contain:
 
 ```yaml
 id: R-0003
@@ -172,7 +172,34 @@ derived_from: [R-0001, R-0002]
 
 This is a partial record illustrating the links; the usual claim, report, excerpt, and provenance fields are still required. The values are record IDs in the same ledger, not file paths, citation keys, or claim IDs. Use `analysis.report` and `analysis.script` to locate the output and generating code. Merely citing a method or discussing related work does not make it an input to the analysis.
 
-The field is optional and currently available only for `analysis_output`. Omission or an empty list means dependencies have not been recorded. IDs must be unique and resolve to existing records; self references and cycles are invalid. These links describe a dependency and do not prove that the script actually used it.
+The field is optional and available only for `analysis_output` and `inference`. Omission or an empty list means dependencies have not been recorded. IDs must be unique and resolve to existing records; self references and cycles are invalid. These links describe a dependency and do not prove that the script actually used it.
+
+## Inferences (v0.7.0)
+
+Use `evidence_type: inference` for a claim that rests on the authors' own reasoning: a conclusion drawn from recorded claims, or a position argued in the text. If a source states the claim, record a `reference`; if a result or an implementation shows it, record that instead.
+
+- `justification` gives the reasoning. For a position, it can also say where the text argues it.
+- `derived_from` lists the records used as premises, if there are any. To use a claim from another work, record that work as a reference in this ledger and list that record.
+- `relation` says how the reasoning bears on the claim: `supports`, or `partially_supports` when it backs only part of it.
+- Leave out the fields that describe a source, such as `key`, `retrieved_via`, `locator` and `quote`.
+
+This invented record draws a conclusion from two recorded results:
+
+```yaml
+- id: R-0012
+  claim_id: C-0012
+  claim: "Mulching appears to help soil hold moisture on different terrain."
+  claim_type: empirical
+  contestable: true
+  anchor: {exact: "Mulching appears to help soil hold moisture on different terrain."}
+  evidence_type: inference
+  derived_from: [R-0010, R-0011]
+  relation: supports
+  justification: "Both sites were moister under mulch, although one is a valley and the other a slope."
+  provenance: {by_type: human, by: Example author, date: "2026-12-21"}
+```
+
+The schema does not judge whether a claim is rightly recorded as an inference or whether the reasoning holds. Reviewers do; see [checking inferences](checking-a-ledger.md#inferences-v070).
 
 ## Example values for every field
 
@@ -229,7 +256,7 @@ All values below are invented illustrations, not source evidence or resolvable c
 | `provenance.date` | `"2026-11-05"` | Quoted date string. |
 | `provenance.manuscript_rev` | `draft-3` | Manuscript revision. |
 | `withdrawn` | `Superseded after correcting the input data.` | Only on a withdrawn record. |
-| `evidence_type` | `analysis_output` | Alternatives: `reference` (also the omission default) and `source_code`. |
+| `evidence_type` | `analysis_output` | Alternatives: `reference` (also the omission default), `source_code` and `inference`. |
 | `analysis` | `{report: {path: reports/treatment.html, sha256: HASH, locator: "Table 2"}}` | Analysis-only object. |
 | `analysis.report` | `{path: reports/treatment.html, sha256: HASH, locator: "Table 2"}` | Primary evidence artifact. |
 | `analysis.report.path` | `reports/treatment.html` | Local report; alternative to its URL. |
@@ -246,7 +273,7 @@ All values below are invented illustrations, not source evidence or resolvable c
 | `source_code.url` | `https://github.com/example/project/blob/COMMIT/src/model.py` | Remote code at a pinned revision. |
 | `source_code.sha256` | `HASH` | Hash of the code file's raw contents, not the GitHub page. |
 | `source_code.locator` | `fit_model, lines 42–48` | Symbol and line range. |
-| `derived_from` | `[R-0001, R-0002]` | Analysis dependencies; those records must exist in this ledger. |
+| `derived_from` | `[R-0001, R-0002]` | Analysis dependencies or inference premises; those records must exist in this ledger. |
 | `private` | `[justification, provenance.by]` | Fields withheld from public exports of this record. |
 
 ### Ledger header fields
@@ -255,7 +282,7 @@ These examples describe a masked export. In a working private ledger, omit `leve
 
 | Field | Example value | Context |
 | --- | --- | --- |
-| `schema_version` | `"0.6.0"` | Version used to validate the records. |
+| `schema_version` | `"0.7.0"` | Version used to validate the records. |
 | `work` | `{title: "Treatment study", type: manuscript, location: manuscript.qmd}` | Work covered by the ledger. |
 | `work.title` | `Treatment study` | Work title. |
 | `work.type` | `manuscript` | Kind of work. |

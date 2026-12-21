@@ -9,7 +9,7 @@
 
 ## What is a ledger?
 
-A ledger is a running record, like an accounting book, where each entry is written down once and can be checked later. An evidence ledger is such a record for claims and their evidence: one entry for each claim in a text, saying which source backs it and where. Evidence can come from a reference document, an analysis result, or source code.
+A ledger is a running record, like an accounting book, where each entry is written down once and can be checked later. An evidence ledger is such a record for claims and their evidence: one entry for each claim in a text, saying which source backs it and where. Evidence can come from a reference document, an analysis result, or source code. A claim can also rest on the authors' own reasoning.
 
 ## Transparent citations with LLMs
 
@@ -64,7 +64,7 @@ Since v0.6.0, a record can list its private fields, such as `note` or `provenanc
 
 ## Analysis and implementation evidence
 
-Schema v0.6.0 also supports analysis results and source code, introduced in v0.5.0. Optional `evidence_type` selects what supports the claim: `reference` (the default, including official documentation), `analysis_output` (a computed or observed result), or `source_code` (the implementation itself). Choose by the evidence's role, regardless of file format. Existing server releases may support only earlier schema versions.
+Schema v0.7.0 also supports analysis results and source code, introduced in v0.5.0. Optional `evidence_type` selects what supports the claim: `reference` (the default, including official documentation), `analysis_output` (a computed or observed result), `source_code` (the implementation itself), or `inference` (the authors' own reasoning, since v0.7.0; see [inferences](docs/fields.md#inferences-v070)). Choose by the evidence's role, regardless of file format. Existing server releases may support only earlier schema versions.
 
 This invented analysis record points to a result file containing exactly `estimate = -0.25` followed by a newline. Prefer a rendered report when available; record the script separately:
 

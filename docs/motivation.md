@@ -12,7 +12,7 @@ Many journals and universities respond to LLMs with disclosure rules. Authors sh
 
 The evidence ledger addresses this question directly. For every citation, it records the claim, the source, the supporting passage with a short quote, and why the source is cited. Hence, each claim can be checked against its evidence.
 
-A source does not have to be a published article. Any document with citable text can back a claim, such as a book, an internal report, a protocol, or a preregistration. Schema v0.5.0 also covers claims backed by analysis results or source code. Analysis evidence prioritizes the rendered report and can link its generating script. Code evidence points to the implementation. The evidence type describes what supports the claim, regardless of file format.
+A source does not have to be a published article. Any document with citable text can back a claim, such as a book, an internal report, a protocol, or a preregistration. Schema v0.5.0 also covers claims backed by analysis results or source code. Analysis evidence prioritizes the rendered report and can link its generating script. Code evidence points to the implementation. The evidence type describes what supports the claim, regardless of file format. Schema v0.7.0 adds the authors' own inferences. Without a record, such a sentence looks the same as a claim someone forgot to record.
 
 Disclosure follows as a side effect. Every record notes whether a person or an agent wrote it, and which model was used. The ledger therefore attributes LLM use per citation, which is more precise than a single statement for the whole text.
 

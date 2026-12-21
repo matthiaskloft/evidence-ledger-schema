@@ -30,7 +30,7 @@ Ledger contents come from other authors, other agents and the sources themselves
 
 Checks 1 and 2 need only the ledger. Run them first and stop if they fail, because later checks rely on well-formed records.
 
-The numbered checks describe full working ledgers. For redacted exports, separate unavailable excerpts from invalid evidence and do not claim full-record schema compliance. Checks 5 and 6 below describe reference evidence; use the additional v0.5.0 rules for analysis and code evidence.
+The numbered checks describe full working ledgers. For redacted exports, separate unavailable excerpts from invalid evidence and do not claim full-record schema compliance. Checks 5 and 6 below describe reference evidence; use the additional v0.5.0 rules for analysis and code evidence, and [the rules for inferences](#inferences-v070).
 
 ## 1. Schema check
 
@@ -96,7 +96,7 @@ The schema also checks that `withheld` in the header and `private` in a record a
 
 **Failure.** A recomputed hash that differs from the stored one, an unsupported hash version, a focus that breaks a rule above, a disagreement on `importance` within a `claim_id`, or an invalid dependency under check 2e. Report the record `id`, the rule, and the expected and actual values. For hashes, report both hex strings.
 
-### 2e. Analysis dependencies
+### 2e. Dependencies
 
 Run the [dependency checks](#dependencies) as part of check 2. Report missing IDs, self references, and cycles under check 2e; flag withdrawn dependencies for review.
 
@@ -142,7 +142,7 @@ The last row is where n1 and n2 differ. Casefolding U+01F0 gives "j" plus a comb
 1. List every citation in the manuscript with its key, in whatever syntax the manuscript uses (for example `\cite{key}` or `[@key]`).
 2. Every citation occurrence must have a record that is not withdrawn, has the same `key`, and whose `anchor` locates the claim at that place in the text (check 3). A matching key elsewhere is not enough: one source cited for two claims needs two records.
 3. Every reference record `key` should be cited in the manuscript. A reference whose key is never cited is stale. Analysis and code keys are local identifiers and need no bibliography citation; check their manuscript anchors instead.
-4. A record with `contestable: true`, which is the default, must have `quote`, `quote_hash` and `justification`, plus `locator` for a reference, `analysis.report` for an analysis result, or `source_code` for implementation evidence. Check 1 already enforces this. Repeat it only if you skip check 1.
+4. A record with `contestable: true`, which is the default, must have `quote`, `quote_hash` and `justification`, plus `locator` for a reference, `analysis.report` for an analysis result, or `source_code` for implementation evidence. An inference needs only `justification`. Check 1 already enforces this. Repeat it only if you skip check 1.
 5. A record with `contestable: false` must have `contestable_reason`. A person should read these reasons. "Uncontested background" is the intended use. Do not accept a reason for a claim that a reader could dispute.
 6. List records with `withdrawn` set separately, and leave them out of rule 2.
 
@@ -259,7 +259,7 @@ Run artifact identity, excerpt, and location checks under check 5 and report the
 
 ### Dependencies
 
-For every `derived_from` entry, require that the record ID exists in this ledger, differs from the current record's ID, and participates in no directed cycle. The schema checks ID syntax and uniqueness within each list; code checks existence, self references, and cycles across records. Flag withdrawn dependencies for review. Dependency links do not establish that the computation actually used those inputs.
+For every `derived_from` entry, require that the record ID exists in this ledger, differs from the current record's ID, and participates in no directed cycle. The schema checks ID syntax and uniqueness within each list; code checks existence, self references, and cycles across records. Flag withdrawn dependencies for review. Dependency links do not establish that the computation actually used those inputs, or that a conclusion follows from its premises.
 
 ### Artifact test vectors
 
@@ -269,3 +269,15 @@ For every `derived_from` entry, require that the record ID exists in this ledger
 | ASCII `abc`, no newline | `ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad` |
 
 Also test that `-0.25` does not match `0.25`, `a <= b` does not match `a >= b`, and a newline change changes the file hash. A missing dependency, a self reference, and a two-record cycle must each fail. A report with no script link and no generating-script identification must be flagged. None of these checks should execute the referenced script.
+
+## Inferences (v0.7.0)
+
+Records with `evidence_type: inference` hold claims that rest on the authors' own reasoning. Checks 1 to 4 apply as usual, including the [dependency checks](#dependencies) on their premises. In check 4, an inference needs no citation and covers none, so a citation in the same sentence needs its own record. Check 5 does not apply. No check can find an inference that nobody recorded; only a reader can.
+
+For check 6, give the reviewer the `claim`, `relation` and `justification` of the inference, and the `claim`, `relation` and `justification` of each premise, as quoted data, in place of the quote. A premise may support its own claim only in part, or contradict it. The reviewer judges:
+
+1. Does the justification lead from the premises to the claim? Without premises, does it give a relevant reason rather than repeat the claim?
+2. Should the claim have had a source, an analysis or code as evidence instead?
+3. If a premise is withdrawn, does the claim still hold without it?
+
+Flag a "no" to 1 or 3, or a "yes" to 2. A person decides.

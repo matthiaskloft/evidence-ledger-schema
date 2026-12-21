@@ -39,7 +39,7 @@ class SchemaTests(unittest.TestCase):
 
     def test_contestable_claim_requires_evidence(self):
         record = copy.deepcopy(RECORD)
-        record["contestable"] = True
+        record.update(contestable=True, justification="Illustration", locator={"page": 1})
         self.assertFalse(Draft202012Validator(SCHEMA).is_valid(record))
 
     def test_focus_requires_quote(self):
@@ -242,6 +242,35 @@ class SchemaTests(unittest.TestCase):
                         validator.validate(record)
                         artifact[field] += ending
                         self.assertFalse(validator.is_valid(record))
+
+    def test_inference(self):
+        validator = Draft202012Validator(SCHEMA)
+        fields = (Path(__file__).resolve().parents[1] / 'docs/fields.md').read_text(encoding='utf-8')
+        [example] = re.findall(r'```yaml\n(- .*?)```', fields, re.DOTALL)
+        [record] = yaml.safe_load(example)
+        self.assertEqual(record['evidence_type'], 'inference')
+        validator.validate(record)
+        validator.validate({k: v for k, v in record.items() if k != 'derived_from'})
+        without_reasoning = {k: v for k, v in record.items() if k != 'justification'}
+        self.assertFalse(validator.is_valid(without_reasoning))
+        validator.validate({**without_reasoning, 'contestable': False, 'contestable_reason': 'Example'})
+        artifact = {'path': 'result.txt', 'sha256': 'a' * 64, 'locator': 'Line 1'}
+        for changes in [{'derived_from': ['C-0010']}, {'derived_from': ['R-0010', 'R-0010']},
+                        {'contestable': False}, {'analysis': {'report': artifact}},
+                        {'source_code': artifact}]:
+            with self.subTest(changes=changes):
+                self.assertFalse(validator.is_valid({**record, **changes}))
+
+    def test_other_types_keep_their_requirements(self):
+        validator = Draft202012Validator(SCHEMA)
+        for record in [RECORD, {**RECORD, 'evidence_type': 'reference'},
+                       self.artifact_record('analysis_output'), self.artifact_record('source_code')]:
+            validator.validate(record)
+            for missing in ['key', 'retrieved_via']:
+                with self.subTest(evidence_type=record.get('evidence_type'), missing=missing):
+                    self.assertFalse(validator.is_valid({k: v for k, v in record.items() if k != missing}))
+            if record.get('evidence_type') != 'analysis_output':
+                self.assertFalse(validator.is_valid({**record, 'derived_from': ['R-0002']}))
 
     def test_readme_examples(self):
         readme = (Path(__file__).resolve().parents[1] / 'README.md').read_text(encoding='utf-8')
