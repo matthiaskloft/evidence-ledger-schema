@@ -272,10 +272,12 @@ Also test that `-0.25` does not match `0.25`, `a <= b` does not match `a >= b`, 
 
 ## Inferences (v0.7.0)
 
-Records with `evidence_type: inference` hold claims that rest on the authors' own reasoning. Checks 1 to 3 apply as usual, including the [dependency checks](#dependencies) on their premises. An inference needs no citation and covers none, so a citation in the same sentence needs its own record. Check 5 does not apply. No check can find an inference that nobody recorded; only a reader can.
+Records with `evidence_type: inference` hold claims that rest on the authors' own reasoning. Checks 1 to 4 apply as usual, including the [dependency checks](#dependencies) on their premises. In check 4, an inference needs no citation and covers none, so a citation in the same sentence needs its own record. Check 5 does not apply. No check can find an inference that nobody recorded; only a reader can.
 
-For check 6, give the reviewer the `claim`, the `justification`, and the `claim`, `relation` and `justification` of each premise, as quoted data, in place of the quote. A premise may support its own claim only in part, or contradict it. The reviewer judges:
+For check 6, give the reviewer the `claim`, `relation` and `justification` of the inference, and the `claim`, `relation` and `justification` of each premise, as quoted data, in place of the quote. A premise may support its own claim only in part, or contradict it. The reviewer judges:
 
 1. Does the justification lead from the premises to the claim? Without premises, does it give a relevant reason rather than repeat the claim?
 2. Should the claim have had a source, an analysis or code as evidence instead?
-3. Does the claim still hold if a premise has been withdrawn?
+3. If a premise is withdrawn, does the claim still hold without it?
+
+Flag a "no" to 1 or 3, or a "yes" to 2. A person decides.

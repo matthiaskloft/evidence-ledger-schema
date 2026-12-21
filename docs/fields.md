@@ -180,7 +180,7 @@ Use `evidence_type: inference` for a claim that rests on the authors' own reason
 
 - `justification` gives the reasoning. For a position, it can also say where the text argues it.
 - `derived_from` lists the records used as premises, if there are any. To use a claim from another work, record that work as a reference in this ledger and list that record.
-- `relation` is usually `supports`.
+- `relation` says how the reasoning bears on the claim: `supports`, or `partially_supports` when it backs only part of it.
 - Leave out the fields that describe a source, such as `key`, `retrieved_via`, `locator` and `quote`.
 
 This invented record draws a conclusion from two recorded results:

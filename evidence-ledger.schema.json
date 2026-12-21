@@ -653,38 +653,18 @@
     {
       "if": {
         "not": {
-          "anyOf": [
-            {
-              "required": [
-                "evidence_type"
-              ],
-              "properties": {
-                "evidence_type": {
-                  "const": "analysis_output"
-                }
-              }
-            },
-            {
-              "required": [
-                "evidence_type"
-              ],
-              "properties": {
-                "evidence_type": {
-                  "const": "source_code"
-                }
-              }
-            },
-            {
-              "required": [
-                "evidence_type"
-              ],
-              "properties": {
-                "evidence_type": {
-                  "const": "inference"
-                }
-              }
+          "required": [
+            "evidence_type"
+          ],
+          "properties": {
+            "evidence_type": {
+              "enum": [
+                "analysis_output",
+                "source_code",
+                "inference"
+              ]
             }
-          ]
+          }
         }
       },
       "then": {

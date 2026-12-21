@@ -254,8 +254,10 @@ class SchemaTests(unittest.TestCase):
         without_reasoning = {k: v for k, v in record.items() if k != 'justification'}
         self.assertFalse(validator.is_valid(without_reasoning))
         validator.validate({**without_reasoning, 'contestable': False, 'contestable_reason': 'Example'})
+        artifact = {'path': 'result.txt', 'sha256': 'a' * 64, 'locator': 'Line 1'}
         for changes in [{'derived_from': ['C-0010']}, {'derived_from': ['R-0010', 'R-0010']},
-                        {'contestable': False}]:
+                        {'contestable': False}, {'analysis': {'report': artifact}},
+                        {'source_code': artifact}]:
             with self.subTest(changes=changes):
                 self.assertFalse(validator.is_valid({**record, **changes}))
 
