@@ -39,7 +39,7 @@ class SchemaTests(unittest.TestCase):
 
     def test_contestable_claim_requires_evidence(self):
         record = copy.deepcopy(RECORD)
-        record.update(contestable=True, locator={"page": 1})
+        record.update(contestable=True, justification="Illustration", locator={"page": 1})
         self.assertFalse(Draft202012Validator(SCHEMA).is_valid(record))
 
     def test_focus_requires_quote(self):
@@ -243,101 +243,32 @@ class SchemaTests(unittest.TestCase):
                         artifact[field] += ending
                         self.assertFalse(validator.is_valid(record))
 
-    def inference_record(self, inference_type='synthesis'):
-        record = copy.deepcopy(RECORD)
-        for field in ['key', 'no_identifier_reason', 'contestable_reason']:
-            del record[field]
-        record.update(evidence_type='inference', inference_type=inference_type, contestable=True,
-                      relation='supports', retrieved_via='inference',
-                      argument='Both premises report higher soil moisture under mulch.')
-        if inference_type != 'position':
-            record['derived_from'] = ['R-0010', 'R-0011']
-        return record
-
-    def test_valid_inferences(self):
+    def test_inference(self):
         validator = Draft202012Validator(SCHEMA)
-        for inference_type in ['synthesis', 'transfer', 'deduction', 'position']:
-            with self.subTest(inference_type=inference_type):
-                validator.validate(self.inference_record(inference_type))
-        position = self.inference_record('position')
-        validator.validate({**position, 'argued_in': 'Discussion, section 4.2'})
-        validator.validate({**position, 'derived_from': ['R-0010']})
-        validator.validate({**self.inference_record(), 'relation': 'partially_supports'})
-        noncontestable = {**self.inference_record(), 'contestable': False}
-        self.assertFalse(validator.is_valid(noncontestable))
-        validator.validate({**noncontestable, 'contestable_reason': 'Follows directly'})
-
-    def test_inference_requirements(self):
-        validator = Draft202012Validator(SCHEMA)
-        for inference_type in ['synthesis', 'transfer', 'deduction']:
-            record = self.inference_record(inference_type)
-            for missing in ['argument', 'inference_type', 'derived_from']:
-                with self.subTest(inference_type=inference_type, missing=missing):
-                    self.assertFalse(validator.is_valid(
-                        {k: v for k, v in record.items() if k != missing}))
-            self.assertFalse(validator.is_valid({**record, 'argued_in': 'Discussion'}))
-        position = self.inference_record('position')
-        self.assertFalse(validator.is_valid({**position, 'argued_in': ' '}))
-        del position['argument']
-        self.assertFalse(validator.is_valid(position))
-        for inference_type in ['synthesis', 'position']:
-            for changes in [{'derived_from': []}, {'derived_from': ['C-0010']},
-                            {'derived_from': ['R-0010', 'R-0010']}, {'inference_type': 'guess'},
-                            {'argument': ' '}, {'relation': 'contrasts'}, {'relation': 'background'},
-                            {'relation': 'method'}, {'retrieved_via': 'memory'}]:
-                with self.subTest(inference_type=inference_type, changes=changes):
-                    self.assertFalse(validator.is_valid(
-                        {**self.inference_record(inference_type), **changes}))
-
-    def test_inference_rejects_source_fields(self):
-        validator = Draft202012Validator(SCHEMA)
-        artifact = {'path': 'result.txt', 'sha256': 'a' * 64, 'locator': 'Line 1'}
-        fields = {
-            'key': 'example2026', 'quote': 'Example', 'quote_hash': 'sha256-n2:' + '0' * 64, 'justification': 'Example',
-            'locator': {'page': 1}, 'doi': '10.12345/example', 'isbn': '978-0-00-000000-2',
-            'url': 'https://example.org/', 'no_identifier_reason': 'Example',
-            'zotero_link': 'zotero://select/library/items/ABCD1234',
-            'found_via': {'route': 'other'}, 'analysis': {'report': artifact}, 'source_code': artifact,
-        }
-        for name, value in fields.items():
-            with self.subTest(field=name):
-                self.assertFalse(validator.is_valid({**self.inference_record(), name: value}))
-
-    def test_inference_fields_rejected_elsewhere(self):
-        validator = Draft202012Validator(SCHEMA)
-        others = [RECORD, {**RECORD, 'evidence_type': 'reference'},
-                  self.artifact_record('analysis_output'), self.artifact_record('source_code')]
-        for record in others:
-            validator.validate(record)
-            self.assertFalse(validator.is_valid({k: v for k, v in record.items() if k != 'key'}))
-            for changes in [{'inference_type': 'synthesis'}, {'argument': 'Example'},
-                            {'argued_in': 'Discussion'}, {'retrieved_via': 'inference'}]:
-                with self.subTest(evidence_type=record.get('evidence_type'), changes=changes):
-                    self.assertFalse(validator.is_valid({**record, **changes}))
-            if record.get('evidence_type') == 'analysis_output':
-                validator.validate({**record, 'derived_from': []})
-            else:
-                self.assertFalse(validator.is_valid({**record, 'derived_from': ['R-0002']}))
-
-    def test_argument_can_be_withheld(self):
-        records = Draft202012Validator(SCHEMA)
-        headers = Draft202012Validator({"$ref": "#/$defs/header", "$defs": SCHEMA["$defs"]})
-        header = {'schema_version': '0.7.0', 'work': {'title': 'Example', 'type': 'manuscript'},
-                  'level': 'full'}
-        records.validate({**self.inference_record(), 'argument': 'withheld', 'private': ['argument']})
-        headers.validate({**header, 'withheld': ['argument']})
-        for name in ['argued_in', 'inference_type']:
-            with self.subTest(name=name):
-                self.assertFalse(records.is_valid({**self.inference_record(), 'private': [name]}))
-                self.assertFalse(headers.is_valid({**header, 'withheld': [name]}))
-
-    def test_field_reference_inference_examples(self):
         fields = (Path(__file__).resolve().parents[1] / 'docs/fields.md').read_text(encoding='utf-8')
-        examples = [record for block in re.findall(r'```yaml\n(- .*?)```', fields, re.DOTALL)
-                    for record in yaml.safe_load(block)]
-        self.assertEqual([r['inference_type'] for r in examples], ['synthesis', 'position'])
-        for record in examples:
-            Draft202012Validator(SCHEMA).validate(record)
+        [example] = re.findall(r'```yaml\n(- .*?)```', fields, re.DOTALL)
+        [record] = yaml.safe_load(example)
+        self.assertEqual(record['evidence_type'], 'inference')
+        validator.validate(record)
+        validator.validate({k: v for k, v in record.items() if k != 'derived_from'})
+        without_reasoning = {k: v for k, v in record.items() if k != 'justification'}
+        self.assertFalse(validator.is_valid(without_reasoning))
+        validator.validate({**without_reasoning, 'contestable': False, 'contestable_reason': 'Example'})
+        for changes in [{'derived_from': ['C-0010']}, {'derived_from': ['R-0010', 'R-0010']},
+                        {'contestable': False}]:
+            with self.subTest(changes=changes):
+                self.assertFalse(validator.is_valid({**record, **changes}))
+
+    def test_other_types_keep_their_requirements(self):
+        validator = Draft202012Validator(SCHEMA)
+        for record in [RECORD, {**RECORD, 'evidence_type': 'reference'},
+                       self.artifact_record('analysis_output'), self.artifact_record('source_code')]:
+            validator.validate(record)
+            for missing in ['key', 'retrieved_via']:
+                with self.subTest(evidence_type=record.get('evidence_type'), missing=missing):
+                    self.assertFalse(validator.is_valid({k: v for k, v in record.items() if k != missing}))
+            if record.get('evidence_type') != 'analysis_output':
+                self.assertFalse(validator.is_valid({**record, 'derived_from': ['R-0002']}))
 
     def test_readme_examples(self):
         readme = (Path(__file__).resolve().parents[1] / 'README.md').read_text(encoding='utf-8')
