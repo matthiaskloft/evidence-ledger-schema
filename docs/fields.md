@@ -186,12 +186,12 @@ An inference records a claim that rests on the authors' own reasoning rather tha
 
 ### Choosing the type
 
-First check that the claim is an inference. If a source states it, record a `reference`. If the authors computed or observed it, record an `analysis_output`. Otherwise choose by how the claim relates to its premises:
+First check that the claim is an inference. If a source states it, record a `reference`. If the authors computed or observed it, record an `analysis_output`. If the implementation shows it, record `source_code`. Otherwise take the first type that fits:
 
-- `synthesis`: combines recorded claims into a broader one that no single premise states.
-- `deduction`: follows necessarily. If the premises hold, the claim holds.
-- `transfer`: applies a recorded claim to a population, setting or method it was not shown for.
 - `position`: a judgement, a recommendation or an open question that existing sources and results do not settle, argued in the text.
+- `deduction`: follows necessarily. If the premises hold, the claim holds, whether it uses one premise or several.
+- `transfer`: applies a recorded claim to a particular population, setting or method that no premise covers.
+- `synthesis`: draws several recorded claims together into a broader one that goes beyond them.
 
 A factual claim without evidence is not a position. Find evidence for it or drop the claim. A position that rests on recorded claims lists them in `derived_from`.
 
@@ -206,14 +206,14 @@ These invented records show a synthesis of two recorded results and a position:
 ```yaml
 - id: R-0012
   claim_id: C-0012
-  claim: "Mulching kept the soil moist at both sites."
+  claim: "Mulching appears to help soil hold moisture on different terrain."
   claim_type: empirical
   contestable: true
-  anchor: {exact: "Mulching kept the soil moist at both sites."}
+  anchor: {exact: "Mulching appears to help soil hold moisture on different terrain."}
   evidence_type: inference
   inference_type: synthesis
   derived_from: [R-0010, R-0011]
-  argument: "One premise reports higher soil moisture under mulch at the valley site, the other at the hill site."
+  argument: "One premise reports higher soil moisture under mulch at the valley site, the other at the hill site. The sites differ in slope and drainage, so the effect does not seem tied to one terrain."
   relation: supports
   retrieved_via: inference
   provenance: {by_type: human, by: Example author, date: "2026-12-16"}
@@ -231,6 +231,8 @@ These invented records show a synthesis of two recorded results and a position:
   retrieved_via: inference
   provenance: {by_type: human, by: Example author, date: "2026-12-16"}
 ```
+
+The synthesis goes beyond its premises, which cover two sites. The claim that mulching kept the soil moist at both sites would follow necessarily, and would be a `deduction`.
 
 ## Example values for every field
 

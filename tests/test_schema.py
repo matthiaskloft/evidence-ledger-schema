@@ -39,7 +39,7 @@ class SchemaTests(unittest.TestCase):
 
     def test_contestable_claim_requires_evidence(self):
         record = copy.deepcopy(RECORD)
-        record["contestable"] = True
+        record.update(contestable=True, locator={"page": 1})
         self.assertFalse(Draft202012Validator(SCHEMA).is_valid(record))
 
     def test_focus_requires_quote(self):
