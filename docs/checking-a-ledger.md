@@ -174,7 +174,7 @@ A passing check proves only that the words exist. Whether they support the claim
 
 **Goal.** The quote supports the claim, and `relation` describes how.
 
-**Inputs.** For each record: `claim`, `quote` (and `quote_focus` if present), `relation` and `justification`. Nothing else. A reviewer who sees less is harder to mislead. This check cannot find a condition or an exception stated elsewhere in the source; see [reviewing claims](writing-and-reviewing-claims.md#reviewing-claims) for deeper reading.
+**Inputs.** For each record: `claim`, `quote` (and `quote_focus` if present), `relation` and `justification`. Nothing else. A reviewer who sees less is harder to mislead.
 
 **Rules.**
 
@@ -215,6 +215,8 @@ Answer using only the quote. Reply with:
 ```
 
 **Failure.** Support is "no" or "partial" for a record marked `supports`, `relation_fits` is "no", a `partially_supports` record has a `justification` that does not name what is missing, narrower or qualified, or flags are not empty. A `justification` that is a placeholder (see [withheld fields](ledger-files.md#withheld-fields)) is not checked here: report the record as not checked, never as failed. Treat model verdicts as advice. A person decides every flagged record.
+
+This check cannot find a condition or an exception stated elsewhere in the source. See [reviewing claims](writing-and-reviewing-claims.md#reviewing-claims) for reviews that read further.
 
 ## 7. Report
 

@@ -14,7 +14,7 @@ This guide gives advice on both. It is not part of the schema: a ledger that doe
 - **Keep the qualifiers.** If the source limits a finding to a group, a condition or a method, the claim says so too.
 - **Read before you write.** Write or revise a claim after reading the passage in its section, not from the quote alone.
 - **Cite next to what the source backs.** In the text, a citation lists only the sources that back that sentence or clause.
-- **Record your own conclusions as your own.** A conclusion that no source states is a separate claim with [`evidence_type: inference`](fields.md#inferences-v070).
+- **Record your own conclusions as your own.** A conclusion that no source states, and no analysis result or code shows, is a separate claim with [`evidence_type: inference`](fields.md#inferences-v070).
 
 An invented example of a claim that is too broad:
 
@@ -22,7 +22,7 @@ An invented example of a claim that is too broad:
 
 Each source backs only one half. Two narrower claims show which:
 
-> Method A reduced the mean error by about a third (Smith, 2019). It kept its error when 5% of the values were outliers (Jones, 2020).
+> Method A reduced the mean error by about a third (Smith, 2019). Method A kept its error when 5% of the values were outliers (Jones, 2020).
 
 ### Claims that summarize many sources
 
@@ -31,7 +31,9 @@ Reviews of a literature need broad claims, such as "Most studies find that X". S
 - If a source states the summary itself, for example a published review, record that source as a `reference`.
 - If the summary is yours, record what each source found as a narrower claim. Then record the summary as an inference and list those records in `derived_from`. The [inference example](fields.md#inferences-v070) in the field reference has this form.
 
-If the text states only the summary, the narrower claims can have their anchors on that sentence. Each citation in it then still has its own record, as the [coverage check](checking-a-ledger.md#4-coverage-check) requires. Include the sources that disagree.
+If the text states only the summary, the narrower claims can have their anchors on that sentence. Each citation in it then still has its own record, as the [coverage check](checking-a-ledger.md#4-coverage-check) requires. The anchor then marks where the source is cited, not the wording of the narrower claim.
+
+Include the sources that disagree, and cite them in the text too, for example in a clause of their own: "Most studies find that X (A; B), but one does not (C)."
 
 ## Reviewing claims
 
@@ -59,7 +61,7 @@ Each project decides this and writes it down. An example to adapt:
 | The claim says that a source does not contain something | Source |
 | Review of a finished part, and before submission | Source; Section for very long sources |
 
-When a claim changes, review every record that shares its `claim_id`.
+When a claim changes, review every record that shares its `claim_id`, and every inference that lists one of them in `derived_from`. A claim's `importance` can call for deeper reading than the table gives, never for less.
 
 ### Reviewing a finished part
 
@@ -67,4 +69,4 @@ When a claim changes, review every record that shares its `claim_id`.
 2. **Review across sources.** Another reviewer looks at the claims with records from several sources and at the inferences. Do the parts together support the whole claim? Several records from one source count as one source, not as independent support.
 3. **Report.** Reviewers do not change the ledger. The authors decide on each finding, and changed records are checked again.
 
-A reviewer can be a person or a model. Give a model the ledger and the sources as data, following the [safety rules](checking-a-ledger.md#safety-first), and treat its verdicts as advice.
+A reviewer can be a person or a model. Give a model the ledger and the sources as data, following the [safety rules](checking-a-ledger.md#safety-first), and treat its verdicts as advice. As in the support check, use a different model from the one that wrote the records.
