@@ -109,6 +109,7 @@ Quotes from copyrighted sources belong in a private ledger. A public ledger shou
 - [Field reference](docs/fields.md): every field, grouped by claim, source, evidence, and provenance
 - [Ledger files](docs/ledger-files.md): file shapes, quote hashing, and exports
 - [Checking a ledger](docs/checking-a-ledger.md): how to build your own checks
+- [Writing and reviewing claims](docs/writing-and-reviewing-claims.md): how narrow a claim should be, and how closely to read the source
 - [Versions](docs/versioning.md) and [changelog](CHANGELOG.md)
 
 ## Contributing

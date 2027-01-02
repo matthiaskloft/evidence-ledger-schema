@@ -174,7 +174,7 @@ A passing check proves only that the words exist. Whether they support the claim
 
 **Goal.** The quote supports the claim, and `relation` describes how.
 
-**Inputs.** For each record: `claim`, `quote` (and `quote_focus` if present), `relation` and `justification`. Nothing else. A reviewer who sees less is harder to mislead.
+**Inputs.** For each record: `claim`, `quote` (and `quote_focus` if present), `relation` and `justification`. Nothing else. A reviewer who sees less is harder to mislead. This check cannot find a condition or an exception stated elsewhere in the source; see [reviewing claims](writing-and-reviewing-claims.md#reviewing-claims) for deeper reading.
 
 **Rules.**
 
